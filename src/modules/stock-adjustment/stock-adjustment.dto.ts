@@ -40,7 +40,7 @@ export class StockAdjustmentQueryDto extends PaginationDto {
 
     @Transform(({ value }) => (value === '' || value === null ? undefined : value))
     @IsOptional() @IsMongoId()
-    product: string;
+    products_id: string;
 
     @Transform(({ value }) => (value === '' || value === null ? undefined : value))
     @IsOptional() @IsIn(['damaged', 'expired', 'lost', 'theft', 'found', 'correction', 'return', 'other'])
