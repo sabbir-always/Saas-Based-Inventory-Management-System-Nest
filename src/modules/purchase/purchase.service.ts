@@ -43,7 +43,7 @@ export class PurchaseService {
                     products_id: payload.products_id,
                     suppliers_id: payload.suppliers_id,
                     quantity: payload.quantity,
-                    price: payload.price ?? 0,
+                    price: payload.price,
                     sub_total: sub_total,
                     shipping_cost: shipping_cost,
                     grand_total: grand_total,
@@ -51,13 +51,9 @@ export class PurchaseService {
                     notes: payload.notes
                 }], { session });
 
-                // product synchronization
-                const product_response = await this.ProductModel.updateOne({ _id: payload.products_id }, { $inc: { quantity: purchase.quantity } }, { session });
-                if (product_response.matchedCount === 0) { throw new NotFoundException('The Product Quantity Could Not Be Updated.') };
-
-                // supplier synchronization
-                // const supplier_response = await this.SupplierModel.updateOne({ _id: payload.suppliers_id }, { $inc: { purchase_amount: purchase.grand_total, current_dues: purchase.grand_total, number_of_purchase: 1 } }, { session });
-                // if (supplier_response.matchedCount === 0) { throw new NotFoundException('Supplier Not Found By ID') };
+                // update product quantity synchronization
+                const update_product_quantity = await this.ProductModel.updateOne({ _id: payload.products_id }, { $inc: { quantity: purchase.quantity } }, { session });
+                if (update_product_quantity.matchedCount === 0) { throw new NotFoundException('The Product Quantity Could Not Be Updated.') };
 
                 return purchase
             })
@@ -179,7 +175,7 @@ export class PurchaseService {
                     products_id: payload.products_id,
                     suppliers_id: payload.suppliers_id,
                     quantity: payload.quantity,
-                    price: payload.price ?? findProductById.purchase_price,
+                    price: payload.price,
                     sub_total: sub_total,
                     shipping_cost: shipping_cost,
                     grand_total: grand_total,
@@ -208,10 +204,14 @@ export class PurchaseService {
     async remove(id: string) {
         try {
             if (!isObjectIdOrHexString(id)) throw new BadRequestException('Invalid Purchase ID');
-
             const response = await this.PurchaseModel.db.transaction(async (session) => {
                 const findPurchaseById = await this.PurchaseModel.findById(id).session(session).lean();
                 if (!findPurchaseById) throw new NotFoundException('Purchase Not Found By ID');
+                if (findPurchaseById.paid_amount > 0) throw new ConflictException('Purchase Has Payments, Delete Or Move Them First');
+
+                // update product quantity synchronization
+                const update_product_quantity = await this.ProductModel.updateOne({ _id: findPurchaseById.products_id, quantity: { $gte: findPurchaseById.quantity } }, { $inc: { quantity: -findPurchaseById.quantity } }, { session });
+                if (update_product_quantity.matchedCount === 0) throw new ConflictException('Stock Already Used, Cannot Delete This Purchase');
 
                 const purchase = await this.PurchaseModel.findByIdAndDelete(id, { session }).lean();
                 return purchase

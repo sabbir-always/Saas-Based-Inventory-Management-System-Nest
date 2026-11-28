@@ -20,7 +20,7 @@ export class Purchase {
     @Prop({ type: Number, required: true, min: 1 })
     quantity: number;
 
-    @Prop({ type: Number, min: 0, default: 0 })
+    @Prop({ type: Number, required: true, min: 1 })
     price: number;
 
     @Prop({ type: Number, min: 0, default: 0 })

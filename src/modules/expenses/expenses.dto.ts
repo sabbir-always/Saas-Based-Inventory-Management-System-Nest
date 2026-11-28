@@ -10,7 +10,7 @@ export class PaginationDto {
 }
 
 export class CreateExpensesDto {
-    @IsOptional() @IsDateString()
+    @IsNotEmpty() @IsDateString()
     date_and_time: string;
 
     @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
@@ -21,9 +21,9 @@ export class CreateExpensesDto {
     amount: number;
 
     @IsIn(['cash', 'bkash', 'nagad', 'bank', 'cheque', 'others'])
-    payment_method: 'cash' | 'bkash' | 'nagad' | 'bank' | 'cheque' | 'others';
+    expense_method: 'cash' | 'bkash' | 'nagad' | 'bank' | 'cheque' | 'others';
 
-    @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+    @Transform(({ value }) => (typeof value === 'string' ? (value.trim() === '' ? undefined : value.trim()) : value))
     @IsOptional() @IsString() @MinLength(3) @MaxLength(200)
     notes: string;
 }
@@ -31,17 +31,19 @@ export class CreateExpensesDto {
 export class UpdateExpensesDto extends CreateExpensesDto { }
 
 export class ExpensesQueryDto extends PaginationDto {
+    @Transform(({ value }) => (value === '' ? undefined : value))
     @IsOptional() @IsDateString()
     from_date: string;
 
+    @Transform(({ value }) => (value === '' ? undefined : value))
     @IsOptional() @IsDateString()
     to_date: string;
 
     @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
     @IsOptional() @IsString() @MaxLength(100)
     search: string;
-    
+
     @Transform(({ value }) => (value === '' || value === null ? undefined : value))
     @IsOptional() @IsIn(['cash', 'bkash', 'nagad', 'bank', 'cheque', 'others'])
-    payment_method: 'cash' | 'bkash' | 'nagad' | 'bank' | 'cheque' | 'others';
+    expense_method: 'cash' | 'bkash' | 'nagad' | 'bank' | 'cheque' | 'others';
 }

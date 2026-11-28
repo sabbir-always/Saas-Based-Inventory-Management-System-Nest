@@ -18,7 +18,7 @@ export class Expenses {
     amount: number;
 
     @Prop({ type: String, required: true, enum: ['cash', 'bkash', 'nagad', 'bank', 'cheque', 'others'] })
-    payment_method: 'cash' | 'bkash' | 'nagad' | 'bank' | 'cheque' | 'others';
+    expense_method: 'cash' | 'bkash' | 'nagad' | 'bank' | 'cheque' | 'others';
 
     @Prop({ type: String, trim: true, minLength: 3, maxLength: 200, default: null, })
     notes: string | null;
