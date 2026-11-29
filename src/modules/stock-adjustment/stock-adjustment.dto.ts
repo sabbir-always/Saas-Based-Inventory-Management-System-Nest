@@ -19,8 +19,8 @@ export class CreateStockAdjustmentDto {
     @Type(() => Number) @IsInt() @Min(1)
     quantity: number;
 
-    @IsIn(['damaged', 'expired', 'lost', 'theft', 'found', 'correction', 'return', 'other'])
-    adjustment_reason: 'damaged' | 'expired' | 'lost' | 'theft' | 'found' | 'correction' | 'return' | 'other';
+    @IsIn(['damaged', 'expired', 'lost', 'theft', 'found', 'correction', 'return', 'others'])
+    adjustment_reason: 'damaged' | 'expired' | 'lost' | 'theft' | 'found' | 'correction' | 'return' | 'others';
 
     @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
     @IsOptional() @IsString() @MinLength(3) @MaxLength(200)
@@ -43,6 +43,6 @@ export class StockAdjustmentQueryDto extends PaginationDto {
     products_id: string;
 
     @Transform(({ value }) => (value === '' || value === null ? undefined : value))
-    @IsOptional() @IsIn(['damaged', 'expired', 'lost', 'theft', 'found', 'correction', 'return', 'other'])
-    adjustment_reason: 'damaged' | 'expired' | 'lost' | 'theft' | 'found' | 'correction' | 'return' | 'other';
+    @IsOptional() @IsIn(['damaged', 'expired', 'lost', 'theft', 'found', 'correction', 'return', 'others'])
+    adjustment_reason: 'damaged' | 'expired' | 'lost' | 'theft' | 'found' | 'correction' | 'return' | 'others';
 }

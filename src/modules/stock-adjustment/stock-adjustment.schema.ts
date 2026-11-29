@@ -16,8 +16,8 @@ export class StockAdjustment {
     @Prop({ type: Number, required: true, min: 1 })
     quantity: number;
 
-    @Prop({ type: String, required: true, enum: ['damaged', 'expired', 'lost', 'theft', 'found', 'correction', 'return', 'other'] })
-    adjustment_reason: 'damaged' | 'expired' | 'lost' | 'theft' | 'found' | 'correction' | 'return' | 'other';
+    @Prop({ type: String, required: true, enum: ['damaged', 'expired', 'lost', 'theft', 'found', 'correction', 'return', 'others'] })
+    adjustment_reason: 'damaged' | 'expired' | 'lost' | 'theft' | 'found' | 'correction' | 'return' | 'others';
 
     @Prop({ type: String, trim: true, default: null, minLength: 3, maxLength: 200 })
     notes: string | null;
