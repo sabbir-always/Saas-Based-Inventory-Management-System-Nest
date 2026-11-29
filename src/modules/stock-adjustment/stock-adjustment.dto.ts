@@ -20,7 +20,7 @@ export class CreateStockAdjustmentDto {
     quantity: number;
 
     @IsIn(['damaged', 'expired', 'lost', 'theft', 'found', 'correction', 'return', 'other'])
-    reason_for_adjustment: 'damaged' | 'expired' | 'lost' | 'theft' | 'found' | 'correction' | 'return' | 'other';
+    adjustment_reason: 'damaged' | 'expired' | 'lost' | 'theft' | 'found' | 'correction' | 'return' | 'other';
 
     @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
     @IsOptional() @IsString() @MinLength(3) @MaxLength(200)
@@ -44,5 +44,5 @@ export class StockAdjustmentQueryDto extends PaginationDto {
 
     @Transform(({ value }) => (value === '' || value === null ? undefined : value))
     @IsOptional() @IsIn(['damaged', 'expired', 'lost', 'theft', 'found', 'correction', 'return', 'other'])
-    reason_for_adjustment: 'damaged' | 'expired' | 'lost' | 'theft' | 'found' | 'correction' | 'return' | 'other';
+    adjustment_reason: 'damaged' | 'expired' | 'lost' | 'theft' | 'found' | 'correction' | 'return' | 'other';
 }

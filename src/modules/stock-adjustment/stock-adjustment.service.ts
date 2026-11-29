@@ -25,12 +25,12 @@ export class StockAdjustmentService {
                     date_and_time_formatted: CreateFormattedDateWithTime(payload.date_and_time),
                     products_id: payload.products_id,
                     quantity: payload.quantity,
-                    reason_for_adjustment: payload.reason_for_adjustment,
+                    adjustment_reason: payload.adjustment_reason,
                     notes: payload.notes
                 }], { session });
 
                 // update product quantity synchronization
-                const update_product_quantity = await this.ProductModel.updateOne({ _id: payload.products_id }, { $inc: { quantity: -stock_adjustment.quantity } }, { session });
+                const update_product_quantity = await this.ProductModel.updateOne({ _id: payload.products_id }, { $inc: { quantity: -Number(stock_adjustment.quantity) } }, { session });
                 if (update_product_quantity.matchedCount === 0) { throw new NotFoundException('The Product Quantity Could Not Be Updated.') };
 
                 return stock_adjustment
@@ -52,7 +52,7 @@ export class StockAdjustmentService {
     }
 
     async show(query: StockAdjustmentQueryDto) {
-        const { limit, page, products_id, reason_for_adjustment } = query;
+        const { limit, page, products_id, adjustment_reason } = query;
         const filter: QueryFilter<StockAdjustmentDocument> = {};
 
         try {
@@ -135,7 +135,7 @@ export class StockAdjustmentService {
                     date_and_time_formatted: CreateFormattedDateWithTime(payload.date_and_time),
                     products_id: payload.products_id,
                     quantity: payload.quantity,
-                    reason_for_adjustment: payload.reason_for_adjustment,
+                    adjustment_reason: payload.adjustment_reason,
                     notes: payload.notes
                 }, { new: true, runValidators: true, session }).lean();
 

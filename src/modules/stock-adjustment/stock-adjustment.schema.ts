@@ -2,7 +2,6 @@ import { HydratedDocument, Types } from 'mongoose';
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 export type StockAdjustmentDocument = HydratedDocument<StockAdjustment>;
 
-
 @Schema({ timestamps: true })
 export class StockAdjustment {
     @Prop({ type: Date, default: Date.now })
@@ -18,7 +17,7 @@ export class StockAdjustment {
     quantity: number;
 
     @Prop({ type: String, required: true, enum: ['damaged', 'expired', 'lost', 'theft', 'found', 'correction', 'return', 'other'] })
-    reason_for_adjustment: 'damaged' | 'expired' | 'lost' | 'theft' | 'found' | 'correction' | 'return' | 'other';
+    adjustment_reason: 'damaged' | 'expired' | 'lost' | 'theft' | 'found' | 'correction' | 'return' | 'other';
 
     @Prop({ type: String, trim: true, default: null, minLength: 3, maxLength: 200 })
     notes: string | null;
