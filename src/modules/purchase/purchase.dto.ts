@@ -1,5 +1,5 @@
 import { Transform, Type } from 'class-transformer';
-import { IsDateString, IsInt, IsMongoId, IsNotEmpty, IsNumber, IsOptional, IsString, Max, MaxLength, Min, MinLength } from 'class-validator';
+import { IsDateString, IsInt, IsMongoId, IsNotEmpty, IsNumber, IsOptional, IsString, Max, MaxLength, Min, MinLength, ValidateIf } from 'class-validator';
 
 export class PaginationDto {
     @IsOptional() @Type(() => Number) @IsInt() @Min(1)
@@ -28,7 +28,7 @@ export class CreatePurchaseDto {
     @Type(() => Number) @IsOptional() @IsNumber({ maxDecimalPlaces: 2 }) @Min(0)
     shipping_cost: number;
 
-    @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+    @ValidateIf((value) => value.notes !== undefined && value.notes !== null && value.notes.trim() !== '')
     @IsOptional() @IsString() @MinLength(3) @MaxLength(200)
     notes: string;
 }

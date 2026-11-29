@@ -38,7 +38,7 @@ export class Purchase {
     @Prop({ type: Number, min: 0, default: 0 })
     current_dues: number; //auto-complete
 
-    @Prop({ type: String, trim: true, default: null, minLength: 3, maxLength: 200 })
+    @Prop({ type: String, trim: true, minLength: 3, maxLength: 200, default: null, set: (value: string | null) => (value && value.trim() !== '' ? value : null) })
     notes: string | null;
 }
 

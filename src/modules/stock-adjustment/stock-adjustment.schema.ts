@@ -19,7 +19,7 @@ export class StockAdjustment {
     @Prop({ type: String, required: true, enum: ['damaged', 'expired', 'lost', 'theft', 'found', 'correction', 'return', 'others'] })
     adjustment_reason: 'damaged' | 'expired' | 'lost' | 'theft' | 'found' | 'correction' | 'return' | 'others';
 
-    @Prop({ type: String, trim: true, default: null, minLength: 3, maxLength: 200 })
+    @Prop({ type: String, trim: true, minLength: 3, maxLength: 200, default: null, set: (value: string | null) => (value && value.trim() !== '' ? value : null) })
     notes: string | null;
 }
 

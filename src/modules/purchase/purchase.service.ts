@@ -1,5 +1,5 @@
 import { BadRequestException, ConflictException, HttpException, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
-import { CreateFormattedDateWithTime, CreatePagination, MongooseExceptionError } from '../../common/helpers/common.helper.js';
+import { CreateFormattedDateOnly, CreatePagination, MongooseExceptionError } from '../../common/helpers/common.helper.js';
 import { CreatePurchaseDto, PurchaseQueryDto, UpdatePurchaseDto } from './purchase.dto.js';
 import { Suppliers, SuppliersDocument } from '../suppliers/suppliers.schema.js';
 import { Purchase, PurchaseDocument } from '../purchase/purchase.schema.js';
@@ -39,7 +39,7 @@ export class PurchaseService {
             const response = await this.PurchaseModel.db.transaction(async (session) => {
                 const [purchase] = await this.PurchaseModel.create([{
                     date_and_time: payload.date_and_time,
-                    date_and_time_formatted: CreateFormattedDateWithTime(payload.date_and_time),
+                    date_and_time_formatted: CreateFormattedDateOnly(payload.date_and_time),
                     products_id: payload.products_id,
                     suppliers_id: payload.suppliers_id,
                     quantity: payload.quantity,
@@ -192,6 +192,8 @@ export class PurchaseService {
                 const grand_total = this.RoundAmount(sub_total + shipping_cost);
 
                 const purchase = await this.PurchaseModel.findByIdAndUpdate(id, {
+                    date_and_time: payload.date_and_time,
+                    date_and_time_formatted: CreateFormattedDateOnly(payload.date_and_time),
                     products_id: payload.products_id,
                     suppliers_id: payload.suppliers_id,
                     quantity: payload.quantity,

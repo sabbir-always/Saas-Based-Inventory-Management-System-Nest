@@ -1,5 +1,5 @@
 import { BadRequestException, ConflictException, HttpException, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
-import { CreateFormattedDateWithTime, CreatePagination, MongooseExceptionError } from '../../common/helpers/common.helper.js';
+import { CreateFormattedDateOnly, CreatePagination, MongooseExceptionError } from '../../common/helpers/common.helper.js';
 import { CreateStockAdjustmentDto, StockAdjustmentQueryDto, UpdateStockAdjustmentDto } from './stock-adjustment.dto.js';
 import { StockAdjustment, StockAdjustmentDocument } from './stock-adjustment.schema.js';
 import { Products, ProductsDocument } from '../products/products.schema.js';
@@ -22,7 +22,7 @@ export class StockAdjustmentService {
             const response = await this.StockAdjustmentModel.db.transaction(async (session) => {
                 const [stock_adjustment] = await this.StockAdjustmentModel.create([{
                     date_and_time: payload.date_and_time,
-                    date_and_time_formatted: CreateFormattedDateWithTime(payload.date_and_time),
+                    date_and_time_formatted: CreateFormattedDateOnly(payload.date_and_time),
                     products_id: payload.products_id,
                     quantity: payload.quantity,
                     adjustment_reason: payload.adjustment_reason,
@@ -132,7 +132,7 @@ export class StockAdjustmentService {
 
                 const stock_adjustment = await this.StockAdjustmentModel.findByIdAndUpdate(id, {
                     date_and_time: payload.date_and_time,
-                    date_and_time_formatted: CreateFormattedDateWithTime(payload.date_and_time),
+                    date_and_time_formatted: CreateFormattedDateOnly(payload.date_and_time),
                     products_id: payload.products_id,
                     quantity: payload.quantity,
                     adjustment_reason: payload.adjustment_reason,
