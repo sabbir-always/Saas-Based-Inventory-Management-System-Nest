@@ -10,13 +10,13 @@ export class PaginationDto {
 }
 
 export class CreateSupplierPaymentDto {
-    @IsOptional() @IsDateString()
+    @IsNotEmpty() @IsDateString()
     date_and_time: string;
 
     @IsMongoId() @IsNotEmpty()
     purchases_id: string;
 
-    @Type(() => Number) @IsOptional() @IsNumber({ maxDecimalPlaces: 2 }) @Min(0)
+    @Type(() => Number) @IsNotEmpty() @IsNumber({ maxDecimalPlaces: 2 }) @Min(1)
     amount: number;
 
     @IsIn(['cash', 'bkash', 'nagad', 'bank', 'cheque', 'others'])
@@ -34,6 +34,7 @@ export class SupplierPaymentQueryDto extends PaginationDto {
     @IsOptional() @IsString() @MaxLength(100)
     search: string;
 
+    @Transform(({ value }) => (value === '' || value === null ? undefined : value))
     @IsOptional() @IsMongoId()
     purchases_id: string;
 }

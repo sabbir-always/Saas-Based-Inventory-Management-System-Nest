@@ -13,7 +13,6 @@ nest g class modules/sales-return/dto/update-category.dto --no-spec --flat
 nest g class modules/sales-return/dto/query-category.dto --no-spec --flat
 nest g class common/dto/pagination-query.dto --no-spec --flat
 
-
 src/modules/sales-return/
 ├── sales-return.module.ts
 ├── sales-return.controller.ts

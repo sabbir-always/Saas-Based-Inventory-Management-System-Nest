@@ -71,7 +71,7 @@ export class ProductsService {
                 const regex = { $regex: CreateSearchRegex(search), $options: 'i' };
                 filter.$or = [{ product_model: regex }, { product_brand: regex }, { product_name: regex }];
             }
-            
+
             if (status && ["active", "inactive"].includes(status)) { filter.status = status };
 
             if (categories) {
@@ -81,8 +81,8 @@ export class ProductsService {
 
             const [products, count] = await Promise.all([
                 this.ProductModel.find(filter)
-                    .populate('categories_id', 'categories_name')
-                    .populate('unittypes_id', 'unittypes_name')
+                    .populate({ path: 'categories_id', select: 'categories_name' })
+                    .populate({ path: 'unittypes_id', select: 'unittypes_name' })
                     .sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit).lean(),
                 this.ProductModel.countDocuments(filter)
             ]);

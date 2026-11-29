@@ -74,7 +74,7 @@ export class PurchaseService {
     }
 
     async show(query: PurchaseQueryDto) {
-        const { limit, page, search, products_id, suppliers_id } = query;
+        const { limit, page, search, from_date, to_date, products_id, suppliers_id } = query;
         const filter: QueryFilter<PurchaseDocument> = {};
 
         try {
@@ -85,6 +85,26 @@ export class PurchaseService {
             if (suppliers_id) {
                 if (!isObjectIdOrHexString(suppliers_id)) throw new BadRequestException('Invalid Supplier ID');
                 filter.suppliers_id = suppliers_id;
+            }
+
+            if (from_date || to_date) {
+                const dateFilter: Record<string, Date> = {};
+
+                if (from_date) {
+                    const from = new Date(from_date);
+                    if (isNaN(from.getTime())) throw new BadRequestException('Invalid from_date');
+                    from.setUTCHours(0, 0, 0, 0);
+                    dateFilter.$gte = from;
+                }
+
+                if (to_date) {
+                    const to = new Date(to_date);
+                    if (isNaN(to.getTime())) throw new BadRequestException('Invalid to_date');
+                    to.setUTCHours(23, 59, 59, 999);
+                    dateFilter.$lte = to;
+                }
+
+                filter.date_and_time = dateFilter;
             }
 
             const [purchases, count] = await Promise.all([
