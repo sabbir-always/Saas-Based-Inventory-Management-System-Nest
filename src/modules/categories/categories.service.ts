@@ -1,5 +1,5 @@
 import { BadRequestException, ConflictException, ForbiddenException, HttpException, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
-import { CreatePagination, CreateSearchRegex, MongooseExceptionError } from '../../common/helpers/common.helper.js';
+import { CreatePagination, CreateSearchRegex, MongooseExceptionError } from '../../common/constants/inventory.constants.js';
 import { CategoriesQueryDto, CreateCategoriesDto, UpdateCategoriesDto } from './categories.dto.js';
 import { Products, ProductsDocument } from '../products/products.schema.js';
 import { Categories, CategoriesDocument } from './categories.schema.js';

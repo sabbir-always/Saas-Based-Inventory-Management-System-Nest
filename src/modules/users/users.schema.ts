@@ -18,10 +18,10 @@ export class Users {
     @Prop({ type: String, required: true, trim: true })
     last_name: string;
 
-    @Prop({ type: String, required: true, trim: true, unique: true, lowercase: true })
+    @Prop({ type: String, required: true, trim: true, lowercase: true })
     email: string;
 
-    @Prop({ type: String, required: true, unique: true, trim: true })
+    @Prop({ type: String, required: true, trim: true })
     phone: string;
 
     @Prop({ type: String, required: true, select: false, set: (value: string) => bcrypt.hashSync(value, bcrypt.genSaltSync(10)) })
@@ -29,6 +29,9 @@ export class Users {
 
     @Prop({ type: String, enum: ['superadmin', 'admin', 'anonymous'], default: 'anonymous' })
     role: 'superadmin' | 'admin' | 'anonymous';
+
+    @Prop({ type: Date, default: null })
+    last_signin_at: Date | null; //auto-complete
 
     @Prop({ type: String, enum: ['active', 'inactive'], default: 'inactive' })
     status: 'active' | 'inactive';

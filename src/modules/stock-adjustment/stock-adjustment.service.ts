@@ -1,5 +1,5 @@
 import { BadRequestException, ConflictException, HttpException, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
-import { CreateFormattedDateOnly, CreatePagination, MongooseExceptionError } from '../../common/helpers/common.helper.js';
+import { CreateFormattedDateOnly, CreatePagination, MongooseExceptionError } from '../../common/constants/inventory.constants.js';
 import { CreateStockAdjustmentDto, StockAdjustmentQueryDto, UpdateStockAdjustmentDto } from './stock-adjustment.dto.js';
 import { StockAdjustment, StockAdjustmentDocument } from './stock-adjustment.schema.js';
 import { Products, ProductsDocument } from '../products/products.schema.js';
