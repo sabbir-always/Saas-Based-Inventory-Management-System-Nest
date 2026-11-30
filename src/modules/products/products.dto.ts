@@ -28,6 +28,9 @@ export class CreateProductDto {
     @IsMongoId() @IsNotEmpty()
     unittypes_id: string;
 
+    @IsMongoId() @IsNotEmpty()
+    brands_id: string;
+
     @Type(() => Number) @IsOptional() @IsNumber({ maxDecimalPlaces: 2 }) @Min(0)
     purchase_price: number;
 
@@ -47,7 +50,11 @@ export class ProductQueryDto extends PaginationDto {
 
     @Transform(({ value }) => (value === '' || value === null ? undefined : value))
     @IsOptional() @IsMongoId()
-    categories: string;
+    categories_id: string;
+
+    @Transform(({ value }) => (value === '' || value === null ? undefined : value))
+    @IsMongoId() @IsNotEmpty()
+    brands_id: string;
 
     @Transform(({ value }) => (value === '' || value === null ? undefined : value))
     @IsOptional() @IsIn(['active', 'inactive'])

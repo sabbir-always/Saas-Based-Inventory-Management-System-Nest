@@ -7,9 +7,6 @@ export class Products {
     @Prop({ type: String, required: true, trim: true, minLength: 3, maxLength: 20 })
     product_model: string;
 
-    @Prop({ type: String, required: true, trim: true, minLength: 3, maxLength: 20 })
-    product_brand: string;
-
     @Prop({ type: String, required: true, trim: true, minLength: 3, maxLength: 50 })
     product_name: string;
 
@@ -18,6 +15,9 @@ export class Products {
 
     @Prop({ type: Types.ObjectId, ref: 'Unittypes', required: true })
     unittypes_id: Types.ObjectId;
+
+    @Prop({ type: Types.ObjectId, ref: 'Brands', required: true })
+    brands_id: Types.ObjectId;
 
     @Prop({ type: Number, min: 0, default: 0 })
     quantity: number; //auto-complete

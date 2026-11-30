@@ -5,6 +5,7 @@ import { Categories, CategoriesDocument } from '../categories/categories.schema.
 import { Unittypes, UnittypesDocument } from '../unittypes/unittypes.schema.js';
 import { Purchase, PurchaseDocument } from '../purchase/purchase.schema.js';
 import { isObjectIdOrHexString, Model, QueryFilter } from 'mongoose';
+import { Brands, BrandsDocument } from '../brands/brands.schema.js';
 import { Products, ProductsDocument } from './products.schema.js';
 import { InjectModel } from '@nestjs/mongoose';
 
@@ -14,36 +15,41 @@ export class ProductsService {
         @InjectModel(Products.name) private readonly ProductModel: Model<ProductsDocument>,
         @InjectModel(Categories.name) private readonly CategoriesModel: Model<CategoriesDocument>,
         @InjectModel(Unittypes.name) private readonly UnittypesModel: Model<UnittypesDocument>,
+        @InjectModel(Brands.name) private readonly BrandsModel: Model<BrandsDocument>,
         @InjectModel(Purchase.name) private readonly PurchaseModel: Model<PurchaseDocument>
     ) { }
 
     async create(payload: CreateProductDto) {
         try {
-            const [findProductByModel, findCategoriesById, findUnittypesById] = await Promise.all([
+            const [findProductByModel, findCategoriesById, findUnittypesById, findBrandsById] = await Promise.all([
                 this.ProductModel.exists({ product_model: { $regex: `^${CreateSearchRegex(payload.product_model)}$`, $options: 'i' } }),
                 this.CategoriesModel.findById(payload.categories_id).lean(),
-                this.UnittypesModel.findById(payload.unittypes_id).lean()
+                this.UnittypesModel.findById(payload.unittypes_id).lean(),
+                this.BrandsModel.findById(payload.brands_id).lean()
             ])
 
             if (findProductByModel) throw new ConflictException('Product Model Name Already Exists');
             if (!findCategoriesById) throw new NotFoundException('Categories Not Found By ID');
             if (!findUnittypesById) throw new NotFoundException('Unittypes Not Found By ID');
+            if (!findBrandsById) throw new NotFoundException('Brands Not Found By ID');
             if (findCategoriesById.status !== 'active') throw new ConflictException('Categories Is Inactive, Activate It First');
             if (findUnittypesById.status !== 'active') throw new ConflictException('Unittypes Is Inactive, Activate It First');
+            if (findBrandsById.status !== 'active') throw new ConflictException('Brands Is Inactive, Activate It First');
 
             const response = await this.ProductModel.db.transaction(async (session) => {
                 const [product] = await this.ProductModel.create([{
                     product_model: payload.product_model,
-                    product_brand: payload.product_brand,
                     product_name: payload.product_name,
                     categories_id: payload.categories_id,
                     unittypes_id: payload.unittypes_id,
+                    brands_id: payload.brands_id,
                     purchase_price: payload.purchase_price,
                     selling_price: payload.selling_price,
                 }], { session });
 
                 await this.CategoriesModel.updateOne({ _id: payload.categories_id }, { $inc: { number_of_products: 1 } }, { session });
                 await this.UnittypesModel.updateOne({ _id: payload.unittypes_id }, { $inc: { number_of_products: 1 } }, { session });
+                await this.BrandsModel.updateOne({ _id: payload.brands_id }, { $inc: { number_of_products: 1 } }, { session });
                 return product
             })
 
@@ -63,7 +69,7 @@ export class ProductsService {
     }
 
     async show(query: ProductQueryDto) {
-        const { limit, page, search, categories, status } = query;
+        const { limit, page, search, categories_id, brands_id, status } = query;
         const filter: QueryFilter<ProductsDocument> = {};
 
         try {
@@ -74,26 +80,34 @@ export class ProductsService {
 
             if (status && ["active", "inactive"].includes(status)) { filter.status = status };
 
-            if (categories) {
-                if (!isObjectIdOrHexString(categories)) throw new BadRequestException('Invalid Categories ID');
-                filter.categories_id = categories;
+            if (categories_id) {
+                if (!isObjectIdOrHexString(categories_id)) throw new BadRequestException('Invalid Categories ID');
+                filter.categories_id = categories_id;
+            }
+
+            if (brands_id) {
+                if (!isObjectIdOrHexString(brands_id)) throw new BadRequestException('Invalid Brands ID');
+                filter.brands_id = brands_id;
             }
 
             const [products, count] = await Promise.all([
                 this.ProductModel.find(filter)
                     .populate({ path: 'categories_id', select: 'categories_name' })
                     .populate({ path: 'unittypes_id', select: 'unittypes_name' })
+                    .populate({ path: 'brands_id', select: 'brands_name' })
                     .sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit).lean(),
                 this.ProductModel.countDocuments(filter)
             ]);
 
-            const response = products.map(({ categories_id, unittypes_id, ...product }: any) => {
+            const response = products.map(({ categories_id, unittypes_id, brands_id, ...rest }: any) => {
                 return {
-                    ...product,
+                    ...rest,
                     categories_id: categories_id?._id ?? null,
                     categories_name: categories_id?.categories_name ?? null,
                     unittypes_id: unittypes_id?._id ?? null,
-                    unittypes_name: unittypes_id?.unittypes_name ?? null
+                    unittypes_name: unittypes_id?.unittypes_name ?? null,
+                    brands_id: brands_id?._id ?? null,
+                    brands_name: brands_id?.brands_name ?? null
                 }
             })
 
@@ -116,11 +130,14 @@ export class ProductsService {
         try {
             if (!isObjectIdOrHexString(id)) throw new BadRequestException('Invalid Product ID');
             const [response] = await Promise.all([
-                this.ProductModel.findById(id).populate('categories_id', 'categories_name').populate('unittypes_id', 'unittypes_name').lean()
+                this.ProductModel.findById(id)
+                    .populate({ path: 'categories_id', select: 'categories_name' })
+                    .populate({ path: 'unittypes_id', select: 'unittypes_name' })
+                    .populate({ path: 'brands_id', select: 'brands_name' }).lean()
             ]);
 
             if (!response) throw new NotFoundException('Product Not Found By ID')
-            const { categories_id, unittypes_id, ...rest } = response as any;
+            const { categories_id, unittypes_id, brands_id, ...rest } = response as any;
 
             if (response) {
                 return {
@@ -131,7 +148,9 @@ export class ProductsService {
                         categories_id: categories_id?._id ?? null,
                         categories_name: categories_id?.categories_name ?? null,
                         unittypes_id: unittypes_id?._id ?? null,
-                        unittypes_name: unittypes_id?.unittypes_name ?? null
+                        unittypes_name: unittypes_id?.unittypes_name ?? null,
+                        brands_id: brands_id?._id ?? null,
+                        brands_name: brands_id?.brands_name ?? null
                     }
                 }
             }
@@ -145,27 +164,30 @@ export class ProductsService {
     async update(id: string, payload: UpdateProductDto) {
         try {
             if (!isObjectIdOrHexString(id)) throw new BadRequestException('Invalid Products ID');
-            const [findProductById, findProductByModel, findCategoriesById, findUnittypesById] = await Promise.all([
+            const [findProductById, findProductByModel, findCategoriesById, findUnittypesById, findBrandsById] = await Promise.all([
                 this.ProductModel.findById(id).lean(),
                 this.ProductModel.exists({ product_model: { $regex: `^${CreateSearchRegex(payload.product_model)}$`, $options: 'i' }, _id: { $ne: id } }),
                 this.CategoriesModel.findById(payload.categories_id).lean(),
-                this.UnittypesModel.findById(payload.unittypes_id).lean()
+                this.UnittypesModel.findById(payload.unittypes_id).lean(),
+                this.BrandsModel.findById(payload.brands_id).lean()
             ])
 
             if (!findProductById) throw new NotFoundException('Product Not Found By ID');
             if (findProductByModel) throw new ConflictException('Product Model Already Exists');
             if (!findCategoriesById) throw new NotFoundException('Categories Not Found By ID');
             if (!findUnittypesById) throw new NotFoundException('Unittypes Not Found By ID');
+            if (!findBrandsById) throw new NotFoundException('Brands Not Found By ID');
             if (findCategoriesById.status !== 'active') throw new ConflictException('Categories Is Inactive, Activate It First');
             if (findUnittypesById.status !== 'active') throw new ConflictException('Unittypes Is Inactive, Activate It First');
+            if (findBrandsById.status !== 'active') throw new ConflictException('Brands Is Inactive, Activate It First');
 
             const response = await this.ProductModel.db.transaction(async (session) => {
                 const product = await this.ProductModel.findByIdAndUpdate(id, {
                     product_model: payload.product_model,
-                    product_brand: payload.product_brand,
                     product_name: payload.product_name,
                     categories_id: payload.categories_id,
                     unittypes_id: payload.unittypes_id,
+                    brands_id: payload.brands_id,
                     purchase_price: payload.purchase_price,
                     selling_price: payload.selling_price,
                     status: payload.status
@@ -179,6 +201,11 @@ export class ProductsService {
                 if (payload.unittypes_id && String(payload.unittypes_id) !== String(findProductById.unittypes_id)) {
                     await this.UnittypesModel.updateOne({ _id: findProductById.unittypes_id }, { $inc: { number_of_products: -1 } }, { session });
                     await this.UnittypesModel.updateOne({ _id: payload.unittypes_id }, { $inc: { number_of_products: 1 } }, { session });
+                }
+
+                if (payload.brands_id && String(payload.brands_id) !== String(findProductById.brands_id)) {
+                    await this.BrandsModel.updateOne({ _id: findProductById.brands_id }, { $inc: { number_of_products: -1 } }, { session });
+                    await this.BrandsModel.updateOne({ _id: payload.brands_id }, { $inc: { number_of_products: 1 } }, { session });
                 }
 
                 return product
@@ -216,6 +243,7 @@ export class ProductsService {
                 const product = await this.ProductModel.findByIdAndDelete(id, { session }).lean();
                 await this.CategoriesModel.updateOne({ _id: findProductById.categories_id }, { $inc: { number_of_products: -1 } }, { session });
                 await this.UnittypesModel.updateOne({ _id: findProductById.unittypes_id }, { $inc: { number_of_products: -1 } }, { session });
+                await this.BrandsModel.updateOne({ _id: findProductById.brands_id }, { $inc: { number_of_products: -1 } }, { session });
 
                 return product
             });
