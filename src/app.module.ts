@@ -20,12 +20,14 @@ import { SuppliersPaymentModule } from './modules/suppliers-payment/suppliers-pa
 import { SalesModule } from './modules/sales/sales.module.js';
 import { StockAdjustmentModule } from './modules/stock-adjustment/stock-adjustment.module.js';
 import { SalesReturnModule } from './modules/sales-return/sales-return.module.js';
+import { BrandsModule } from './modules/brands/brands.module.js';
+import { WarehouseModule } from './modules/warehouse/warehouse.module.js';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
     MongooseModule.forRootAsync({ useFactory: () => ({ uri: process.env.MONGODB_URI as string }) }),
-    CategoriesModule, UnittypesModule, ProductsModule, PurchaseModule, SuppliersModule, CustomersModule, ExpensesModule, ReportsModule, UsersModule, InstallmentModule, CustomersPaymentModule, SuppliersPaymentModule, SalesModule, StockAdjustmentModule, SalesReturnModule,
+    CategoriesModule, UnittypesModule, ProductsModule, PurchaseModule, SuppliersModule, CustomersModule, ExpensesModule, ReportsModule, UsersModule, InstallmentModule, CustomersPaymentModule, SuppliersPaymentModule, SalesModule, StockAdjustmentModule, SalesReturnModule, BrandsModule, WarehouseModule,
   ],
   controllers: [AppController],
   providers: [AppService],

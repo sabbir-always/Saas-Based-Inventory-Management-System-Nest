@@ -1,21 +1,21 @@
-nest g module modules/sales-return
-nest g controller modules/sales-return --no-spec
-nest g service modules/sales-return --no-spec
-nest g class modules/sales-return/sales-return.dto --no-spec --flat
-nest g class modules/sales-return/sales-return.schema --no-spec --flat
+nest g module modules/warehouse
+nest g controller modules/warehouse --no-spec
+nest g service modules/warehouse --no-spec
+nest g class modules/warehouse/warehouse.dto --no-spec --flat
+nest g class modules/warehouse/warehouse.schema --no-spec --flat
 
 nest g guard modules/authentication/authentication --no-spec --flat
 nest g decorator modules/authentication/authentication --no-spec --flat
 
 //Optional CLI Command
-nest g class modules/sales-return/dto/create-category.dto --no-spec --flat
-nest g class modules/sales-return/dto/update-category.dto --no-spec --flat
-nest g class modules/sales-return/dto/query-category.dto --no-spec --flat
+nest g class modules/warehouse/dto/create-category.dto --no-spec --flat
+nest g class modules/warehouse/dto/update-category.dto --no-spec --flat
+nest g class modules/warehouse/dto/query-category.dto --no-spec --flat
 nest g class common/dto/pagination-query.dto --no-spec --flat
 
-src/modules/sales-return/
-├── sales-return.module.ts
-├── sales-return.controller.ts
-├── sales-return.service.ts
-├── sales-return.dto.ts
+src/modules/warehouse/
+├── warehouse.module.ts
+├── warehouse.controller.ts
+├── warehouse.service.ts
+├── warehouse.dto.ts
 └── product.schema.ts
