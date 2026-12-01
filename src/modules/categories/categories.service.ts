@@ -45,10 +45,15 @@ export class CategoriesService {
             if (search) { filter.$or = [{ categories_name: { $regex: CreateSearchRegex(search), $options: 'i' } }] }
             if (status && ["active", "inactive"].includes(status)) { filter.status = status };
 
-            const [response, count] = await Promise.all([
+            const [categories, count] = await Promise.all([
                 this.CategoriesModel.find(filter).sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit).lean(),
                 this.CategoriesModel.countDocuments(filter)
             ]);
+
+            const response = await Promise.all(categories.map(async (category) => {
+                const products = await this.ProductsModel.countDocuments({ categories_id: category._id });
+                return { ...category, number_of_products: products };
+            }))
 
             if (response) {
                 return {
@@ -68,8 +73,11 @@ export class CategoriesService {
     async read(id: string) {
         try {
             if (!isObjectIdOrHexString(id)) throw new BadRequestException('Invalid Categories ID');
-            const response = await this.CategoriesModel.findById(id).lean();
-            if (!response) throw new NotFoundException('Categories Not Found By ID')
+            const categories = await this.CategoriesModel.findById(id).lean();
+            if (!categories) throw new NotFoundException('Categories Not Found By ID')
+
+            const products = await this.ProductsModel.countDocuments({ categories_id: id });
+            const response = { ...categories, number_of_products: products };
 
             if (response) {
                 return {

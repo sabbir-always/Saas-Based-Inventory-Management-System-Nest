@@ -53,7 +53,7 @@ export class ProductQueryDto extends PaginationDto {
     categories_id: string;
 
     @Transform(({ value }) => (value === '' || value === null ? undefined : value))
-    @IsMongoId() @IsNotEmpty()
+    @IsOptional() @IsMongoId()
     brands_id: string;
 
     @Transform(({ value }) => (value === '' || value === null ? undefined : value))

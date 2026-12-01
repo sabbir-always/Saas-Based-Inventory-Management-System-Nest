@@ -47,9 +47,9 @@ export class ProductsService {
                     selling_price: payload.selling_price,
                 }], { session });
 
-                await this.CategoriesModel.updateOne({ _id: payload.categories_id }, { $inc: { number_of_products: 1 } }, { session });
-                await this.UnittypesModel.updateOne({ _id: payload.unittypes_id }, { $inc: { number_of_products: 1 } }, { session });
-                await this.BrandsModel.updateOne({ _id: payload.brands_id }, { $inc: { number_of_products: 1 } }, { session });
+                // await this.CategoriesModel.updateOne({ _id: payload.categories_id }, { $inc: { number_of_products: 1 } }, { session });
+                // await this.UnittypesModel.updateOne({ _id: payload.unittypes_id }, { $inc: { number_of_products: 1 } }, { session });
+                // await this.BrandsModel.updateOne({ _id: payload.brands_id }, { $inc: { number_of_products: 1 } }, { session });
                 return product
             })
 
