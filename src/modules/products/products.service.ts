@@ -36,22 +36,15 @@ export class ProductsService {
             if (findUnittypesById.status !== 'active') throw new ConflictException('Unittypes Is Inactive, Activate It First');
             if (findBrandsById.status !== 'active') throw new ConflictException('Brands Is Inactive, Activate It First');
 
-            const response = await this.ProductModel.db.transaction(async (session) => {
-                const [product] = await this.ProductModel.create([{
-                    product_model: payload.product_model,
-                    product_name: payload.product_name,
-                    categories_id: payload.categories_id,
-                    unittypes_id: payload.unittypes_id,
-                    brands_id: payload.brands_id,
-                    purchase_price: payload.purchase_price,
-                    selling_price: payload.selling_price,
-                }], { session });
-
-                // await this.CategoriesModel.updateOne({ _id: payload.categories_id }, { $inc: { number_of_products: 1 } }, { session });
-                // await this.UnittypesModel.updateOne({ _id: payload.unittypes_id }, { $inc: { number_of_products: 1 } }, { session });
-                // await this.BrandsModel.updateOne({ _id: payload.brands_id }, { $inc: { number_of_products: 1 } }, { session });
-                return product
-            })
+            const response = await this.ProductModel.create({
+                product_model: payload.product_model,
+                product_name: payload.product_name,
+                categories_id: payload.categories_id,
+                unittypes_id: payload.unittypes_id,
+                brands_id: payload.brands_id,
+                purchase_price: payload.purchase_price,
+                selling_price: payload.selling_price,
+            });
 
             if (response) {
                 return {
@@ -75,7 +68,7 @@ export class ProductsService {
         try {
             if (search) {
                 const regex = { $regex: CreateSearchRegex(search), $options: 'i' };
-                filter.$or = [{ product_model: regex }, { product_brand: regex }, { product_name: regex }];
+                filter.$or = [{ product_model: regex }, { product_name: regex }];
             }
 
             if (status && ["active", "inactive"].includes(status)) { filter.status = status };
@@ -181,35 +174,16 @@ export class ProductsService {
             if (findUnittypesById.status !== 'active') throw new ConflictException('Unittypes Is Inactive, Activate It First');
             if (findBrandsById.status !== 'active') throw new ConflictException('Brands Is Inactive, Activate It First');
 
-            const response = await this.ProductModel.db.transaction(async (session) => {
-                const product = await this.ProductModel.findByIdAndUpdate(id, {
-                    product_model: payload.product_model,
-                    product_name: payload.product_name,
-                    categories_id: payload.categories_id,
-                    unittypes_id: payload.unittypes_id,
-                    brands_id: payload.brands_id,
-                    purchase_price: payload.purchase_price,
-                    selling_price: payload.selling_price,
-                    status: payload.status
-                }, { new: true, runValidators: true, session }).lean();
-
-                if (payload.categories_id && String(payload.categories_id) !== String(findProductById.categories_id)) {
-                    await this.CategoriesModel.updateOne({ _id: findProductById.categories_id }, { $inc: { number_of_products: -1 } }, { session });
-                    await this.CategoriesModel.updateOne({ _id: payload.categories_id }, { $inc: { number_of_products: 1 } }, { session });
-                }
-
-                if (payload.unittypes_id && String(payload.unittypes_id) !== String(findProductById.unittypes_id)) {
-                    await this.UnittypesModel.updateOne({ _id: findProductById.unittypes_id }, { $inc: { number_of_products: -1 } }, { session });
-                    await this.UnittypesModel.updateOne({ _id: payload.unittypes_id }, { $inc: { number_of_products: 1 } }, { session });
-                }
-
-                if (payload.brands_id && String(payload.brands_id) !== String(findProductById.brands_id)) {
-                    await this.BrandsModel.updateOne({ _id: findProductById.brands_id }, { $inc: { number_of_products: -1 } }, { session });
-                    await this.BrandsModel.updateOne({ _id: payload.brands_id }, { $inc: { number_of_products: 1 } }, { session });
-                }
-
-                return product
-            })
+            const response = await this.ProductModel.findByIdAndUpdate(id, {
+                product_model: payload.product_model,
+                product_name: payload.product_name,
+                categories_id: payload.categories_id,
+                unittypes_id: payload.unittypes_id,
+                brands_id: payload.brands_id,
+                purchase_price: payload.purchase_price,
+                selling_price: payload.selling_price,
+                status: payload.status
+            }, { new: true, runValidators: true }).lean();
 
             if (response) {
                 return {
@@ -239,14 +213,7 @@ export class ProductsService {
             if (findProductById.quantity > 0) throw new ConflictException('Product Has Quantity, Delete Or Move Them First');
             if (findProductById.status === "active") throw new ForbiddenException('Cannot Delete Active Product. Please Deactivate First.');
 
-            const response = await this.ProductModel.db.transaction(async (session) => {
-                const product = await this.ProductModel.findByIdAndDelete(id, { session }).lean();
-                await this.CategoriesModel.updateOne({ _id: findProductById.categories_id }, { $inc: { number_of_products: -1 } }, { session });
-                await this.UnittypesModel.updateOne({ _id: findProductById.unittypes_id }, { $inc: { number_of_products: -1 } }, { session });
-                await this.BrandsModel.updateOne({ _id: findProductById.brands_id }, { $inc: { number_of_products: -1 } }, { session });
-
-                return product
-            });
+            const response = await this.ProductModel.findByIdAndDelete(id).lean();
 
             if (response) {
                 return {

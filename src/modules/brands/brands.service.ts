@@ -45,10 +45,15 @@ export class BrandsService {
             if (search) { filter.$or = [{ brands_name: { $regex: CreateSearchRegex(search), $options: 'i' } }] }
             if (status && ["active", "inactive"].includes(status)) { filter.status = status };
 
-            const [response, count] = await Promise.all([
+            const [brands, count] = await Promise.all([
                 this.BrandsModel.find(filter).sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit).lean(),
                 this.BrandsModel.countDocuments(filter)
             ]);
+
+            const response = await Promise.all(brands.map(async (brand) => {
+                const products = await this.ProductsModel.countDocuments({ categories_id: String(brand._id) });
+                return { ...brand, number_of_products: products };
+            }))
 
             if (response) {
                 return {
@@ -68,8 +73,11 @@ export class BrandsService {
     async read(id: string) {
         try {
             if (!isObjectIdOrHexString(id)) throw new BadRequestException('Invalid Brands ID');
-            const response = await this.BrandsModel.findById(id).lean();
-            if (!response) throw new NotFoundException('Brands Not Found By ID')
+            const brands = await this.BrandsModel.findById(id).lean();
+            if (!brands) throw new NotFoundException('Brands Not Found By ID')
+
+            const products = await this.ProductsModel.countDocuments({ categories_id: id });
+            const response = { ...brands, number_of_products: products };
 
             if (response) {
                 return {

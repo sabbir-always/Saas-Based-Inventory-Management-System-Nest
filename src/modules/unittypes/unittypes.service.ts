@@ -45,10 +45,15 @@ export class UnittypesService {
             if (search) { filter.$or = [{ unittypes_name: { $regex: CreateSearchRegex(search), $options: 'i' } }] }
             if (status && ["active", "inactive"].includes(status)) { filter.status = status };
 
-            const [response, count] = await Promise.all([
+            const [unittypes, count] = await Promise.all([
                 this.UnittypesModel.find(filter).sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit).lean(),
                 this.UnittypesModel.countDocuments(filter)
             ]);
+
+            const response = await Promise.all(unittypes.map(async (unit) => {
+                const products = await this.ProductsModel.countDocuments({ categories_id: String(unit._id) });
+                return { ...unit, number_of_products: products };
+            }))
 
             if (response) {
                 return {
@@ -68,8 +73,11 @@ export class UnittypesService {
     async read(id: string) {
         try {
             if (!isObjectIdOrHexString(id)) throw new BadRequestException('Invalid Unittypes ID');
-            const response = await this.UnittypesModel.findById(id).lean();
-            if (!response) throw new NotFoundException('Unittypes Not Found By ID')
+            const unittypes = await this.UnittypesModel.findById(id).lean();
+            if (!unittypes) throw new NotFoundException('Unittypes Not Found By ID')
+
+            const products = await this.ProductsModel.countDocuments({ categories_id: id });
+            const response = { ...unittypes, number_of_products: products };
 
             if (response) {
                 return {

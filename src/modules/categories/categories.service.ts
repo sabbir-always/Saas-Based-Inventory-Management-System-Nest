@@ -51,7 +51,7 @@ export class CategoriesService {
             ]);
 
             const response = await Promise.all(categories.map(async (category) => {
-                const products = await this.ProductsModel.countDocuments({ categories_id: category._id });
+                const products = await this.ProductsModel.countDocuments({ categories_id: String(category._id) });
                 return { ...category, number_of_products: products };
             }))
 
@@ -63,7 +63,6 @@ export class CategoriesService {
                     payload: response
                 }
             }
-
         } catch (error: any) {
             if (error instanceof HttpException) throw error;
             throw new InternalServerErrorException(error.message ?? "Internal Server Error");
