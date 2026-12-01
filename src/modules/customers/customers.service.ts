@@ -1,5 +1,5 @@
 import { BadRequestException, ConflictException, ForbiddenException, HttpException, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
-import { CreatePagination, CreateSearchRegex, MongooseExceptionError } from '../../common/constants/inventory.constants.js';
+import { CreateFormattedDateOnly, CreatePagination, CreateSearchRegex, MongooseExceptionError } from '../../common/constants/inventory.constants.js';
 import { CreateCustomersDto, CustomersQueryDto, UpdateCustomersDto } from './customers.dto.js';
 import { Customers, CustomersDocument } from './customers.schema.js';
 import { Model, QueryFilter, isObjectIdOrHexString } from 'mongoose';
@@ -20,6 +20,8 @@ export class CustomersService {
             if (findCustomersByPhone) throw new ConflictException('Phone Already Exists');
 
             const response = await this.CustomersModel.create({
+                date_and_time: payload.date_and_time,
+                date_and_time_formatted: CreateFormattedDateOnly(payload.date_and_time),
                 customer_name: payload.customer_name,
                 customer_phone: payload.customer_phone,
                 customer_address: payload.customer_address
@@ -45,7 +47,11 @@ export class CustomersService {
         const filter: QueryFilter<CustomersDocument> = {};
 
         try {
-            if (search) { filter.$or = [{ customer_name: { $regex: CreateSearchRegex(search), $options: 'i' } }] }
+            if (search) {
+                const regex = { $regex: CreateSearchRegex(search), $options: 'i' };
+                filter.$or = [{ customer_name: regex }, { customer_phone: regex }];
+            }
+
             if (status && ["active", "inactive"].includes(status)) { filter.status = status };
 
             const [response, count] = await Promise.all([
@@ -100,6 +106,8 @@ export class CustomersService {
             if (findCustomersByPhone) throw new ConflictException('Customers Phone Already Exists');
 
             const response = await this.CustomersModel.findByIdAndUpdate(id, {
+                date_and_time: payload.date_and_time,
+                date_and_time_formatted: CreateFormattedDateOnly(payload.date_and_time),
                 customer_name: payload.customer_name,
                 customer_phone: payload.customer_phone,
                 customer_address: payload.customer_address,

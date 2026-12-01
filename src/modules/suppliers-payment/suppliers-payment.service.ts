@@ -65,14 +65,7 @@ export class SuppliersPaymentService {
 
             const [supplier_payments, count] = await Promise.all([
                 this.SupplierPaymentModel.find(filter)
-                    .populate({
-                        path: 'purchase_id',
-                        select: 'date_and_time_formatted quantity grand_total paid_amount current_dues products_id suppliers_id',
-                        populate: [
-                            { path: 'products_id', select: 'product_model product_name' },
-                            { path: 'suppliers_id', select: 'supplier_name' }
-                        ]
-                    })
+                    .populate({ path: 'purchase_id', populate: [{ path: 'suppliers_id', select: 'supplier_name supplier_phone' }] })
                     .sort({ date_and_time: -1, createdAt: -1 }).skip((page - 1) * limit).limit(limit).lean(),
                 this.SupplierPaymentModel.countDocuments(filter)
             ]);
@@ -80,15 +73,6 @@ export class SuppliersPaymentService {
             const response = supplier_payments.map(({ purchase_id, ...rest }: any) => {
                 return {
                     ...rest,
-                    purchase_id: purchase_id?._id ?? null,
-                    purchase_date: purchase_id?.date_and_time_formatted ?? null,
-                    purchase_quantity: purchase_id?.quantity ?? null,
-                    purchase_grand_total: purchase_id?.grand_total ?? null,
-                    purchase_paid_amount: purchase_id?.paid_amount ?? null,
-                    purchase_current_dues: purchase_id?.current_dues ?? null,
-                    products_id: purchase_id?.products_id?._id ?? null,
-                    product_model: purchase_id?.products_id?.product_model ?? null,
-                    product_name: purchase_id?.products_id?.product_name ?? null,
                     suppliers_id: purchase_id?.suppliers_id?._id ?? null,
                     supplier_name: purchase_id?.suppliers_id?.supplier_name ?? null
                 }
@@ -113,14 +97,7 @@ export class SuppliersPaymentService {
         try {
             if (!isObjectIdOrHexString(id)) throw new BadRequestException('Invalid Supplier Payment ID');
             const response = await this.SupplierPaymentModel.findById(id)
-                .populate({
-                    path: 'purchase_id',
-                    select: 'date_and_time_formatted quantity grand_total paid_amount current_dues products_id suppliers_id',
-                    populate: [
-                        { path: 'products_id', select: 'product_model product_name' },
-                        { path: 'suppliers_id', select: 'supplier_name' }
-                    ]
-                }).lean();
+                .populate({ path: 'purchase_id', populate: [{ path: 'suppliers_id', select: 'supplier_name supplier_phone' }] })
 
             if (!response) throw new NotFoundException('Supplier Payment Not Found By ID')
             const { purchase_id, ...rest } = response as any;
@@ -130,15 +107,6 @@ export class SuppliersPaymentService {
                 message: "Supplier Payment Fetched Success",
                 payload: {
                     ...rest,
-                    purchase_id: purchase_id?._id ?? null,
-                    purchase_date: purchase_id?.date_and_time_formatted ?? null,
-                    purchase_quantity: purchase_id?.quantity ?? null,
-                    purchase_grand_total: purchase_id?.grand_total ?? null,
-                    purchase_paid_amount: purchase_id?.paid_amount ?? null,
-                    purchase_current_dues: purchase_id?.current_dues ?? null,
-                    products_id: purchase_id?.products_id?._id ?? null,
-                    product_model: purchase_id?.products_id?.product_model ?? null,
-                    product_name: purchase_id?.products_id?.product_name ?? null,
                     suppliers_id: purchase_id?.suppliers_id?._id ?? null,
                     supplier_name: purchase_id?.suppliers_id?.supplier_name ?? null
                 }
