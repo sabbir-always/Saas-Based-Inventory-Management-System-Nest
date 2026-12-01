@@ -51,7 +51,7 @@ export class BrandsService {
             ]);
 
             const response = await Promise.all(brands.map(async (brand) => {
-                const products = await this.ProductsModel.countDocuments({ categories_id: String(brand._id) });
+                const products = await this.ProductsModel.countDocuments({ brands_id: String(brand._id) });
                 return { ...brand, number_of_products: products };
             }))
 
@@ -76,7 +76,7 @@ export class BrandsService {
             const brands = await this.BrandsModel.findById(id).lean();
             if (!brands) throw new NotFoundException('Brands Not Found By ID')
 
-            const products = await this.ProductsModel.countDocuments({ categories_id: id });
+            const products = await this.ProductsModel.countDocuments({ brands_id: id });
             const response = { ...brands, number_of_products: products };
 
             if (response) {

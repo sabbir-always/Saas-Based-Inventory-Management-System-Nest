@@ -51,7 +51,7 @@ export class UnittypesService {
             ]);
 
             const response = await Promise.all(unittypes.map(async (unit) => {
-                const products = await this.ProductsModel.countDocuments({ categories_id: String(unit._id) });
+                const products = await this.ProductsModel.countDocuments({ unittypes_id: String(unit._id) });
                 return { ...unit, number_of_products: products };
             }))
 
@@ -76,7 +76,7 @@ export class UnittypesService {
             const unittypes = await this.UnittypesModel.findById(id).lean();
             if (!unittypes) throw new NotFoundException('Unittypes Not Found By ID')
 
-            const products = await this.ProductsModel.countDocuments({ categories_id: id });
+            const products = await this.ProductsModel.countDocuments({ unittypes_id: id });
             const response = { ...unittypes, number_of_products: products };
 
             if (response) {

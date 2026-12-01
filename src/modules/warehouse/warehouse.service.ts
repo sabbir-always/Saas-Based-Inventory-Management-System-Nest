@@ -58,7 +58,7 @@ export class WarehouseService {
             ]);
 
             const response = await Promise.all(warehouses.map(async (warehouse) => {
-                const supplier = await this.SuppliersModel.countDocuments({ categories_id: String(warehouse._id) });
+                const supplier = await this.SuppliersModel.countDocuments({ warehouse_id: String(warehouse._id) });
                 return { ...warehouse, number_of_supplier: supplier };
             }))
 
