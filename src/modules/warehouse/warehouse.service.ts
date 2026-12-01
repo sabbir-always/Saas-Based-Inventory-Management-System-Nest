@@ -1,6 +1,7 @@
 import { BadRequestException, ConflictException, ForbiddenException, HttpException, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { CreatePagination, CreateSearchRegex, MongooseExceptionError } from '../../common/constants/inventory.constants.js';
 import { CreateWarehouseDto, UpdateWarehouseDto, WarehouseQueryDto } from './warehouse.dto.js';
+import { Suppliers, SuppliersDocument } from '../suppliers/suppliers.schema.js';
 import { isObjectIdOrHexString, Model, QueryFilter } from 'mongoose';
 import { Warehouse, WarehouseDocument } from './warehouse.schema.js';
 import { InjectModel } from '@nestjs/mongoose';
@@ -8,13 +9,14 @@ import { InjectModel } from '@nestjs/mongoose';
 @Injectable()
 export class WarehouseService {
     constructor(
-        @InjectModel(Warehouse.name) private readonly WarehouseModel: Model<WarehouseDocument>
+        @InjectModel(Warehouse.name) private readonly WarehouseModel: Model<WarehouseDocument>,
+        @InjectModel(Suppliers.name) private readonly SuppliersModel: Model<SuppliersDocument>
     ) { }
 
     async create(payload: CreateWarehouseDto) {
         try {
             const [findManagerByPhone] = await Promise.all([
-                this.WarehouseModel.exists({ manager_phone: { $regex: `^${CreateSearchRegex(payload.manager_phone)}$`, $options: 'i' } }),
+                this.WarehouseModel.exists({ warehouse_owner_phone: { $regex: `^${CreateSearchRegex(payload.warehouse_owner_phone)}$`, $options: 'i' } }),
             ])
 
             if (findManagerByPhone) throw new ConflictException('Manager Phone Already Exists');
@@ -22,8 +24,8 @@ export class WarehouseService {
             const response = await this.WarehouseModel.create({
                 warehouse_name: payload.warehouse_name,
                 warehouse_address: payload.warehouse_address,
-                manager_name: payload.manager_name,
-                manager_phone: payload.manager_phone,
+                warehouse_owner_name: payload.warehouse_owner_name,
+                warehouse_owner_phone: payload.warehouse_owner_phone,
                 notes: payload.notes
             });
 
@@ -50,10 +52,15 @@ export class WarehouseService {
             if (search) { filter.$or = [{ warehouse_name: { $regex: CreateSearchRegex(search), $options: 'i' } }] }
             if (status && ["active", "inactive"].includes(status)) { filter.status = status };
 
-            const [response, count] = await Promise.all([
+            const [warehouses, count] = await Promise.all([
                 this.WarehouseModel.find(filter).sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit).lean(),
                 this.WarehouseModel.countDocuments(filter)
             ]);
+
+            const response = await Promise.all(warehouses.map(async (warehouse) => {
+                const supplier = await this.SuppliersModel.countDocuments({ categories_id: String(warehouse._id) });
+                return { ...warehouse, number_of_supplier: supplier };
+            }))
 
             if (response) {
                 return {
@@ -73,8 +80,11 @@ export class WarehouseService {
     async read(id: string) {
         try {
             if (!isObjectIdOrHexString(id)) throw new BadRequestException('Invalid Supplier ID');
-            const response = await this.WarehouseModel.findById(id).lean();
-            if (!response) throw new NotFoundException('Warehouse Not Found By ID')
+            const warehouse = await this.WarehouseModel.findById(id).lean();
+            if (!warehouse) throw new NotFoundException('Warehouse Not Found By ID')
+
+            const supplier = await this.SuppliersModel.countDocuments({ warehouse_id: id });
+            const response = { ...warehouse, number_of_supplier: supplier };
 
             if (response) {
                 return {
@@ -95,7 +105,7 @@ export class WarehouseService {
             if (!isObjectIdOrHexString(id)) throw new BadRequestException('Invalid Warehouse ID');
             const [findWarehouseById, findManagerByPhone] = await Promise.all([
                 this.WarehouseModel.findById(id).lean(),
-                this.WarehouseModel.exists({ manager_phone: { $regex: `^${CreateSearchRegex(payload.manager_phone)}$`, $options: 'i' }, _id: { $ne: id } }),
+                this.WarehouseModel.exists({ warehouse_owner_phone: { $regex: `^${CreateSearchRegex(payload.warehouse_owner_phone)}$`, $options: 'i' }, _id: { $ne: id } }),
             ])
 
             if (!findWarehouseById) throw new NotFoundException('Warehouse Not Found By ID');
@@ -104,8 +114,8 @@ export class WarehouseService {
             const response = await this.WarehouseModel.findByIdAndUpdate(id, {
                 warehouse_name: payload.warehouse_name,
                 warehouse_address: payload.warehouse_address,
-                manager_name: payload.manager_name,
-                manager_phone: payload.manager_phone,
+                warehouse_owner_name: payload.warehouse_owner_name,
+                warehouse_owner_phone: payload.warehouse_owner_phone,
                 notes: payload.notes,
                 status: payload.status
             }, { new: true, runValidators: true });

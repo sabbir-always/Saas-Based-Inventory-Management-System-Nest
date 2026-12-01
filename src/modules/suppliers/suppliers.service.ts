@@ -30,7 +30,7 @@ export class SuppliersService {
                 supplier_phone: payload.supplier_phone,
                 supplier_email: payload.supplier_email,
                 supplier_address: payload.supplier_address,
-                warehouse_name: payload.warehouse_name
+                warehouse_id: payload.warehouse_id
             });
 
             if (response) {
@@ -79,14 +79,19 @@ export class SuppliersService {
     async read(id: string) {
         try {
             if (!isObjectIdOrHexString(id)) throw new BadRequestException('Invalid Supplier ID');
-            const response = await this.SupplierModel.findById(id).lean();
+            const response = await this.SupplierModel.findById(id).populate({ path: 'warehouse_id', select: 'warehouse_name' }).lean();
             if (!response) throw new NotFoundException('Supplier Not Found By ID')
+            const { warehouse_id, ...rest } = response as any;
 
             if (response) {
                 return {
                     success: true,
                     message: "Supplier Fetched Success",
-                    payload: response
+                    payload: {
+                        ...rest,
+                        warehouse_id: warehouse_id?._id ?? null,
+                        warehouse_name: warehouse_id?.warehouse_name ?? null
+                    }
                 }
             }
 
@@ -116,7 +121,7 @@ export class SuppliersService {
                 supplier_phone: payload.supplier_phone,
                 supplier_email: payload.supplier_email,
                 supplier_address: payload.supplier_address,
-                warehouse_name: payload.warehouse_name,
+                warehouse_id: payload.warehouse_id,
                 status: payload.status
             }, { new: true, runValidators: true });
 

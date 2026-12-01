@@ -20,12 +20,12 @@ export class CreateWarehouseDto {
 
     @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
     @IsString() @IsNotEmpty() @MinLength(2) @MaxLength(20)
-    manager_name: string;
+    warehouse_owner_name: string;
 
     @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
     @IsString() @IsNotEmpty() @MinLength(11) @MaxLength(11)
     @Matches(/^01[3-9]\d{8}$/, { message: 'Invalid Bangladeshi phone number' })
-    manager_phone: string;
+    warehouse_owner_phone: string;
 
     @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
     @IsOptional() @IsString() @MinLength(3) @MaxLength(200)

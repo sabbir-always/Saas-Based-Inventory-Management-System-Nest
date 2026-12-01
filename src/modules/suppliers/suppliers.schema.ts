@@ -1,4 +1,4 @@
-import { HydratedDocument } from 'mongoose';
+import { HydratedDocument, Types } from 'mongoose';
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 export type SuppliersDocument = HydratedDocument<Suppliers>;
 
@@ -22,8 +22,8 @@ export class Suppliers {
     @Prop({ type: String, trim: true, minlength: 3, maxlength: 250 })
     supplier_address: string;
 
-    @Prop({ type: String, trim: true, minlength: 3, maxlength: 250 })
-    warehouse_name: string;
+    @Prop({ type: Types.ObjectId, ref: 'Warehouse', required: true })
+    warehouse_id: Types.ObjectId;
 
     @Prop({ type: Number, min: 0, default: 0 })
     purchase_amount: number; //auto-complete

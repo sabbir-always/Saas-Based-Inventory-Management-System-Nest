@@ -11,10 +11,10 @@ export class Warehouse {
     warehouse_address: string;
 
     @Prop({ type: String, required: true, trim: true, minLength: 2, maxLength: 20 })
-    manager_name: string;
+    warehouse_owner_name: string;
 
     @Prop({ type: String, required: true, trim: true, minLength: 11, maxLength: 11 })
-    manager_phone: string;
+    warehouse_owner_phone: string;
 
     @Prop({ type: Number, min: 0, default: 0 })
     number_of_products: number; //auto-complete

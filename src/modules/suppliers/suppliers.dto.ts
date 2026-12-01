@@ -1,5 +1,5 @@
 import { Transform, Type } from 'class-transformer';
-import { IsDateString, IsEmail, IsIn, IsInt, IsNotEmpty, IsOptional, IsString, Matches, Max, MaxLength, Min, MinLength } from 'class-validator';
+import { IsDateString, IsEmail, IsIn, IsInt, IsMongoId, IsNotEmpty, IsOptional, IsString, Matches, Max, MaxLength, Min, MinLength } from 'class-validator';
 
 export class PaginationDto {
     @IsOptional() @Type(() => Number) @IsInt() @Min(1)
@@ -30,9 +30,8 @@ export class CreateSuppliersDto {
     @IsOptional() @IsString() @MinLength(3) @MaxLength(250)
     supplier_address: string;
 
-    @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
-    @IsOptional() @IsString() @MinLength(3) @MaxLength(250)
-    warehouse_name: string;
+    @IsMongoId() @IsNotEmpty()
+    warehouse_id: string;
 }
 
 export class UpdateSuppliersDto extends CreateSuppliersDto {
