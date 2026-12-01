@@ -4,6 +4,12 @@ export type WarehouseDocument = HydratedDocument<Warehouse>;
 
 @Schema({ timestamps: true })
 export class Warehouse {
+    @Prop({ type: Date, default: Date.now })
+    date_and_time: Date;
+
+    @Prop({ type: String, default: null })
+    date_and_time_formatted: string | null;
+
     @Prop({ type: String, required: true, trim: true, minLength: 2, maxLength: 50 })
     warehouse_name: string;
 

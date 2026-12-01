@@ -1,5 +1,5 @@
 import { BadRequestException, ConflictException, ForbiddenException, HttpException, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
-import { CreatePagination, CreateSearchRegex, MongooseExceptionError } from '../../common/constants/inventory.constants.js';
+import { CreateFormattedDateOnly, CreatePagination, CreateSearchRegex, MongooseExceptionError } from '../../common/constants/inventory.constants.js';
 import { CreateWarehouseDto, UpdateWarehouseDto, WarehouseQueryDto } from './warehouse.dto.js';
 import { Suppliers, SuppliersDocument } from '../suppliers/suppliers.schema.js';
 import { isObjectIdOrHexString, Model, QueryFilter } from 'mongoose';
@@ -22,6 +22,8 @@ export class WarehouseService {
             if (findManagerByPhone) throw new ConflictException('Manager Phone Already Exists');
 
             const response = await this.WarehouseModel.create({
+                date_and_time: payload.date_and_time,
+                date_and_time_formatted: CreateFormattedDateOnly(payload.date_and_time),
                 warehouse_name: payload.warehouse_name,
                 warehouse_address: payload.warehouse_address,
                 warehouse_owner_name: payload.warehouse_owner_name,
@@ -112,6 +114,8 @@ export class WarehouseService {
             if (findManagerByPhone) throw new ConflictException('Manager Phone Already Exists');
 
             const response = await this.WarehouseModel.findByIdAndUpdate(id, {
+                date_and_time: payload.date_and_time,
+                date_and_time_formatted: CreateFormattedDateOnly(payload.date_and_time),
                 warehouse_name: payload.warehouse_name,
                 warehouse_address: payload.warehouse_address,
                 warehouse_owner_name: payload.warehouse_owner_name,

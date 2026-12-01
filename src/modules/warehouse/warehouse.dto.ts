@@ -1,5 +1,5 @@
 import { Transform, Type } from 'class-transformer';
-import { IsIn, IsInt, IsNotEmpty, IsOptional, IsString, Matches, Max, MaxLength, Min, MinLength } from 'class-validator';
+import { IsDateString, IsIn, IsInt, IsNotEmpty, IsOptional, IsString, Matches, Max, MaxLength, Min, MinLength, ValidateIf } from 'class-validator';
 
 export class PaginationDto {
     @IsOptional() @Type(() => Number) @IsInt() @Min(1)
@@ -10,6 +10,9 @@ export class PaginationDto {
 }
 
 export class CreateWarehouseDto {
+    @IsNotEmpty() @IsDateString()
+    date_and_time: string;
+
     @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
     @IsString() @IsNotEmpty() @MinLength(2) @MaxLength(50)
     warehouse_name: string;
@@ -27,6 +30,7 @@ export class CreateWarehouseDto {
     @Matches(/^01[3-9]\d{8}$/, { message: 'Invalid Bangladeshi phone number' })
     warehouse_owner_phone: string;
 
+    @ValidateIf((value) => value.notes !== undefined && value.notes !== null && value.notes.trim() !== '')
     @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
     @IsOptional() @IsString() @MinLength(3) @MaxLength(200)
     notes: string;

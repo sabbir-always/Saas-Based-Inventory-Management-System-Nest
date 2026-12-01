@@ -15,10 +15,6 @@ export class CreateProductDto {
     product_model: string;
 
     @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
-    @IsString() @IsNotEmpty() @MinLength(3) @MaxLength(20)
-    product_brand: string;
-
-    @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
     @IsString() @IsNotEmpty() @MinLength(3) @MaxLength(50)
     product_name: string;
 
