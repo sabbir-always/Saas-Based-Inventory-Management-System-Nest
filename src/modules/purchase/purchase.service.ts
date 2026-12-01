@@ -51,10 +51,6 @@ export class PurchaseService {
                     notes: payload.notes
                 }], { session });
 
-                // update product quantity synchronization
-                const update_product_quantity = await this.ProductModel.updateOne({ _id: payload.products_id }, { $inc: { quantity: purchase.quantity } }, { session });
-                if (update_product_quantity.matchedCount === 0) { throw new NotFoundException('The Product Quantity Could Not Be Updated.') };
-
                 return purchase
             })
 
@@ -230,10 +226,6 @@ export class PurchaseService {
                 const findPurchaseById = await this.PurchaseModel.findById(id).session(session).lean();
                 if (!findPurchaseById) throw new NotFoundException('Purchase Not Found By ID');
                 if (findPurchaseById.paid_amount > 0) throw new ConflictException('Purchase Has Payments, Delete Or Move Them First');
-
-                // update product quantity synchronization
-                const update_product_quantity = await this.ProductModel.updateOne({ _id: findPurchaseById.products_id, quantity: { $gte: findPurchaseById.quantity } }, { $inc: { quantity: -findPurchaseById.quantity } }, { session });
-                if (update_product_quantity.matchedCount === 0) throw new ConflictException('Stock Already Used, Cannot Delete This Purchase');
 
                 const purchase = await this.PurchaseModel.findByIdAndDelete(id, { session }).lean();
                 return purchase

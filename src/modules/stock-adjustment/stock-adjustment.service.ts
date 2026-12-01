@@ -28,11 +28,7 @@ export class StockAdjustmentService {
                     adjustment_reason: payload.adjustment_reason,
                     notes: payload.notes
                 }], { session });
-
-                // update product quantity synchronization
-                const update_product_quantity = await this.ProductModel.updateOne({ _id: payload.products_id }, { $inc: { quantity: -Number(stock_adjustment.quantity) } }, { session });
-                if (update_product_quantity.matchedCount === 0) { throw new NotFoundException('The Product Quantity Could Not Be Updated.') };
-
+                
                 return stock_adjustment
             })
 
@@ -129,7 +125,6 @@ export class StockAdjustmentService {
             if (findProductById.status !== 'active') throw new ConflictException('Product Is Inactive, Activate It First');
 
             const response = await this.StockAdjustmentModel.db.transaction(async (session) => {
-
                 const stock_adjustment = await this.StockAdjustmentModel.findByIdAndUpdate(id, {
                     date_and_time: payload.date_and_time,
                     date_and_time_formatted: CreateFormattedDateOnly(payload.date_and_time),
@@ -163,10 +158,6 @@ export class StockAdjustmentService {
             const response = await this.StockAdjustmentModel.db.transaction(async (session) => {
                 const findStockAdjustmentById = await this.StockAdjustmentModel.findById(id).session(session).lean();
                 if (!findStockAdjustmentById) throw new NotFoundException('Stock Adjustment Not Found By ID');
-
-                // update product quantity synchronization
-                const update_product_quantity = await this.ProductModel.updateOne({ _id: findStockAdjustmentById.products_id }, { $inc: { quantity: findStockAdjustmentById.quantity } }, { session });
-                if (update_product_quantity.matchedCount === 0) { throw new NotFoundException('The Product Quantity Could Not Be Updated.') };
 
                 const stock_adjustment = await this.StockAdjustmentModel.findByIdAndDelete(id, { session }).lean();
                 return stock_adjustment
