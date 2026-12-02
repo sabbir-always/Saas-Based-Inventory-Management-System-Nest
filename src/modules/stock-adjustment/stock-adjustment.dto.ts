@@ -1,5 +1,21 @@
 import { Transform, Type } from 'class-transformer';
-import { IsDateString, IsIn, IsInt, IsMongoId, IsNotEmpty, IsOptional, IsString, Max, MaxLength, Min, MinLength, ValidateIf } from 'class-validator';
+import { IsDateString, IsIn, IsInt, IsMongoId, IsNotEmpty, IsOptional, IsString, Max, MaxLength, Min, MinLength, Validate, ValidateIf, ValidationArguments, ValidatorConstraint, ValidatorConstraintInterface } from 'class-validator';
+import { ADJUSTMENT_REASON_TYPES } from './stock-adjustment.schema.js';
+
+@ValidatorConstraint({ name: 'reasonMatchesType', async: false })
+class ReasonMatchesTypeConstraint implements ValidatorConstraintInterface {
+    validate(reason: string, args: ValidationArguments) {
+        const { adjustment_types } = args.object as { adjustment_types: 'increase' | 'decrease' };
+        const allowedReasons: readonly string[] = ADJUSTMENT_REASON_TYPES[adjustment_types] ?? [];
+        return allowedReasons.includes(reason);
+    }
+
+    defaultMessage(args: ValidationArguments) {
+        const { adjustment_types } = args.object as { adjustment_types: 'increase' | 'decrease' };
+        const allowedReasons = ADJUSTMENT_REASON_TYPES[adjustment_types] ?? [];
+        return `"${args.value}" "${adjustment_types}" adjustment er jonno valid reason na. Allowed: ${allowedReasons.join(', ')}`;
+    }
+}
 
 export class PaginationDto {
     @IsOptional() @Type(() => Number) @IsInt() @Min(1)
@@ -19,7 +35,11 @@ export class CreateStockAdjustmentDto {
     @Type(() => Number) @IsInt() @Min(1)
     quantity: number;
 
+    @IsIn(['increase', 'decrease'])
+    adjustment_types: 'increase' | 'decrease';
+
     @IsIn(['damaged', 'expired', 'lost', 'theft', 'found', 'correction', 'return', 'others'])
+    @Validate(ReasonMatchesTypeConstraint)
     adjustment_reason: 'damaged' | 'expired' | 'lost' | 'theft' | 'found' | 'correction' | 'return' | 'others';
 
     @ValidateIf((value) => value.notes !== undefined && value.notes !== null && value.notes.trim() !== '')

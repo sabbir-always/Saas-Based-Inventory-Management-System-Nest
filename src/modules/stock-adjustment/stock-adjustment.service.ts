@@ -25,10 +25,11 @@ export class StockAdjustmentService {
                     date_and_time_formatted: CreateFormattedDateOnly(payload.date_and_time),
                     products_id: payload.products_id,
                     quantity: payload.quantity,
+                    adjustment_types: payload.adjustment_types,
                     adjustment_reason: payload.adjustment_reason,
                     notes: payload.notes
                 }], { session });
-                
+
                 return stock_adjustment
             })
 
@@ -130,6 +131,7 @@ export class StockAdjustmentService {
                     date_and_time_formatted: CreateFormattedDateOnly(payload.date_and_time),
                     products_id: payload.products_id,
                     quantity: payload.quantity,
+                    adjustment_types: payload.adjustment_types,
                     adjustment_reason: payload.adjustment_reason,
                     notes: payload.notes
                 }, { new: true, runValidators: true, session }).lean();
