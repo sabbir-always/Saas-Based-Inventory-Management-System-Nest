@@ -21,7 +21,7 @@ export class SuppliersPaymentService {
             const findPurchaseById = await this.PurchaseModel.findById(payload.purchases_id).lean();
             if (!findPurchaseById) throw new NotFoundException('Purchase Not Found By ID');
 
-            const findSuppliersById = await this.SupplierModel.findById(findPurchaseById?.suppliers_id).lean()
+            const findSuppliersById = await this.SupplierModel.findById(findPurchaseById.suppliers_id).lean()
             if (!findSuppliersById) throw new NotFoundException('Suppliers Not Found By ID');
             if (findSuppliersById.status !== 'active') throw new ConflictException('Supplier Is Inactive, Activate It First');
 
