@@ -51,8 +51,8 @@ export class CategoriesService {
             ]);
 
             const response = await Promise.all(categories.map(async (category) => {
-                const products = await this.ProductsModel.countDocuments({ categories_id: String(category._id) });
-                return { ...category, number_of_products: products };
+                const productCounts = await this.ProductsModel.countDocuments({ categories_id: String(category._id) });
+                return { ...category, number_of_products: productCounts };
             }))
 
             if (response) {
@@ -75,8 +75,8 @@ export class CategoriesService {
             const categories = await this.CategoriesModel.findById(id).lean();
             if (!categories) throw new NotFoundException('Categories Not Found By ID')
 
-            const products = await this.ProductsModel.countDocuments({ categories_id: id });
-            const response = { ...categories, number_of_products: products };
+            const productCounts = await this.ProductsModel.countDocuments({ categories_id: id });
+            const response = { ...categories, number_of_products: productCounts };
 
             if (response) {
                 return {

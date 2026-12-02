@@ -25,7 +25,7 @@ export class ExpensesService {
             if (response) {
                 return {
                     success: true,
-                    message: "Categories Created Success",
+                    message: "Expense Created Success",
                     payload: response
                 }
             }

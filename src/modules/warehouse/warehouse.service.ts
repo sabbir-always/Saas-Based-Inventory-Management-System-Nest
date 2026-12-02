@@ -15,10 +15,7 @@ export class WarehouseService {
 
     async create(payload: CreateWarehouseDto) {
         try {
-            const [findManagerByPhone] = await Promise.all([
-                this.WarehouseModel.exists({ warehouse_owner_phone: { $regex: `^${CreateSearchRegex(payload.warehouse_owner_phone)}$`, $options: 'i' } }),
-            ])
-
+            const findManagerByPhone = await this.WarehouseModel.exists({ warehouse_owner_phone: { $regex: `^${CreateSearchRegex(payload.warehouse_owner_phone)}$`, $options: 'i' } });
             if (findManagerByPhone) throw new ConflictException('Manager Phone Already Exists');
 
             const response = await this.WarehouseModel.create({
@@ -60,8 +57,8 @@ export class WarehouseService {
             ]);
 
             const response = await Promise.all(warehouses.map(async (warehouse) => {
-                const supplier = await this.SuppliersModel.countDocuments({ warehouse_id: String(warehouse._id) });
-                return { ...warehouse, number_of_supplier: supplier };
+                const supplierCounts = await this.SuppliersModel.countDocuments({ warehouse_id: String(warehouse._id) });
+                return { ...warehouse, number_of_supplier: supplierCounts };
             }))
 
             if (response) {
@@ -85,8 +82,8 @@ export class WarehouseService {
             const warehouse = await this.WarehouseModel.findById(id).lean();
             if (!warehouse) throw new NotFoundException('Warehouse Not Found By ID')
 
-            const supplier = await this.SuppliersModel.countDocuments({ warehouse_id: id });
-            const response = { ...warehouse, number_of_supplier: supplier };
+            const supplierCounts = await this.SuppliersModel.countDocuments({ warehouse_id: id });
+            const response = { ...warehouse, number_of_supplier: supplierCounts };
 
             if (response) {
                 return {
@@ -140,20 +137,17 @@ export class WarehouseService {
 
     async remove(id: string) {
         try {
-            if (!isObjectIdOrHexString(id)) throw new BadRequestException('Invalid Customer ID');
-            const [findWarehouseById] = await Promise.all([
-                this.WarehouseModel.findById(id).lean()
-            ]);
-
+            if (!isObjectIdOrHexString(id)) throw new BadRequestException('Invalid Warehouse ID');
+            const findWarehouseById = await this.WarehouseModel.findById(id).lean();
             if (!findWarehouseById) throw new NotFoundException('Warehouse Not Found By ID');
-            if (findWarehouseById.status === "active") throw new ForbiddenException('Cannot Delete Active Customer. Please Deactivate First.');
+            if (findWarehouseById.status === "active") throw new ForbiddenException('Cannot Delete Active Warehouse. Please Deactivate First.');
 
             const response = await this.WarehouseModel.findByIdAndDelete(id).lean();
 
             if (response) {
                 return {
                     success: true,
-                    message: "Customers Deleted Success"
+                    message: "Warehouse Deleted Success"
                 }
             }
         } catch (error: any) {

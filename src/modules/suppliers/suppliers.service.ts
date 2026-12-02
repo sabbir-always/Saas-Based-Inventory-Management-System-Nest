@@ -1,6 +1,7 @@
 import { BadRequestException, ConflictException, ForbiddenException, HttpException, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { CreateFormattedDateOnly, CreatePagination, CreateSearchRegex, MongooseExceptionError } from '../../common/constants/inventory.constants.js';
 import { CreateSuppliersDto, SuppliersQueryDto, UpdateSuppliersDto } from './suppliers.dto.js';
+import { Warehouse, WarehouseDocument } from '../warehouse/warehouse.schema.js';
 import { Purchase, PurchaseDocument } from '../purchase/purchase.schema.js';
 import { Suppliers, SuppliersDocument } from './suppliers.schema.js';
 import { isObjectIdOrHexString, Model, QueryFilter } from 'mongoose';
@@ -10,18 +11,21 @@ import { InjectModel } from '@nestjs/mongoose';
 export class SuppliersService {
     constructor(
         @InjectModel(Suppliers.name) private readonly SupplierModel: Model<SuppliersDocument>,
+        @InjectModel(Warehouse.name) private readonly WarehouseModel: Model<WarehouseDocument>,
         @InjectModel(Purchase.name) private readonly PurchaseModel: Model<PurchaseDocument>
     ) { }
 
     async create(payload: CreateSuppliersDto) {
         try {
-            const [findSupplierByEmail, findSupplierByPhone] = await Promise.all([
+            const [findSupplierByEmail, findSupplierByPhone, findWarehouseById] = await Promise.all([
                 this.SupplierModel.exists({ supplier_email: { $regex: `^${CreateSearchRegex(payload.supplier_email)}$`, $options: 'i' } }),
                 this.SupplierModel.exists({ supplier_phone: { $regex: `^${CreateSearchRegex(payload.supplier_phone)}$`, $options: 'i' } }),
+                this.WarehouseModel.findById(payload.warehouse_id)
             ])
 
             if (findSupplierByEmail) throw new ConflictException('Email Already Exists');
             if (findSupplierByPhone) throw new ConflictException('Phone Already Exists');
+            if (!findWarehouseById) throw new BadRequestException('Invalid Warehouse ID');
 
             const response = await this.SupplierModel.create({
                 date_and_time: payload.date_and_time,
@@ -103,16 +107,18 @@ export class SuppliersService {
 
     async update(id: string, payload: UpdateSuppliersDto) {
         try {
-            if (!isObjectIdOrHexString(id)) throw new BadRequestException('Invalid Categories ID');
-            const [findSupplierById, findSupplierByEmail, findSupplierByPhone] = await Promise.all([
+            if (!isObjectIdOrHexString(id)) throw new BadRequestException('Invalid Supplier ID');
+            const [findSupplierById, findSupplierByEmail, findSupplierByPhone, findWarehouseById] = await Promise.all([
                 this.SupplierModel.findById(id).lean(),
                 this.SupplierModel.exists({ supplier_email: { $regex: `^${CreateSearchRegex(payload.supplier_email)}$`, $options: 'i' }, _id: { $ne: id } }),
                 this.SupplierModel.exists({ supplier_phone: { $regex: `^${CreateSearchRegex(payload.supplier_phone)}$`, $options: 'i' }, _id: { $ne: id } }),
+                this.WarehouseModel.findById(payload.warehouse_id)
             ])
 
             if (!findSupplierById) throw new NotFoundException('Supplier Not Found By ID');
             if (findSupplierByEmail) throw new ConflictException('Supplier Email Already Exists');
             if (findSupplierByPhone) throw new ConflictException('Supplier Phone Already Exists');
+            if (!findWarehouseById) throw new BadRequestException('Invalid Warehouse ID');
 
             const response = await this.SupplierModel.findByIdAndUpdate(id, {
                 date_and_time: payload.date_and_time,
@@ -128,7 +134,7 @@ export class SuppliersService {
             if (response) {
                 return {
                     success: true,
-                    message: "Categories Updated Success",
+                    message: "Supplier Updated Success",
                     payload: response
                 }
             }
@@ -141,7 +147,7 @@ export class SuppliersService {
 
     async remove(id: string) {
         try {
-            if (!isObjectIdOrHexString(id)) throw new BadRequestException('Invalid Categories ID');
+            if (!isObjectIdOrHexString(id)) throw new BadRequestException('Invalid Supplier ID');
             const [findSupplierById, SupplierHasPurchase] = await Promise.all([
                 this.SupplierModel.findById(id).lean(),
                 this.PurchaseModel.exists({ suppliers_id: id })
@@ -156,7 +162,7 @@ export class SuppliersService {
             if (response) {
                 return {
                     success: true,
-                    message: "Categories Deleted Success"
+                    message: "Supplier Deleted Success"
                 }
             }
         } catch (error: any) {

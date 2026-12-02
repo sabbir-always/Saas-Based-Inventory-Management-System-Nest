@@ -117,7 +117,7 @@ export class CustomersService {
             if (response) {
                 return {
                     success: true,
-                    message: "Categories Updated Success",
+                    message: "Customers Updated Success",
                     payload: response
                 }
             }
@@ -135,7 +135,7 @@ export class CustomersService {
                 this.CustomersModel.findById(id).lean()
             ]);
 
-            if (!findCustomersById) throw new NotFoundException('Categories Not Found By ID');
+            if (!findCustomersById) throw new NotFoundException('Customers Not Found By ID');
             if (findCustomersById.status === "active") throw new ForbiddenException('Cannot Delete Active Customer. Please Deactivate First.');
 
             const response = await this.CustomersModel.findByIdAndDelete(id).lean();

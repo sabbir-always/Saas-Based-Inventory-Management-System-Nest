@@ -65,7 +65,7 @@ export class SuppliersPaymentService {
 
             const [supplier_payments, count] = await Promise.all([
                 this.SupplierPaymentModel.find(filter)
-                    .populate({ path: 'purchase_id', populate: [{ path: 'suppliers_id', select: 'supplier_name supplier_phone' }] })
+                    .populate({ path: 'purchase_id', select: 'suppliers_id', populate: [{ path: 'suppliers_id', select: 'supplier_name supplier_phone' }] })
                     .sort({ date_and_time: -1, createdAt: -1 }).skip((page - 1) * limit).limit(limit).lean(),
                 this.SupplierPaymentModel.countDocuments(filter)
             ]);
@@ -97,7 +97,7 @@ export class SuppliersPaymentService {
         try {
             if (!isObjectIdOrHexString(id)) throw new BadRequestException('Invalid Supplier Payment ID');
             const response = await this.SupplierPaymentModel.findById(id)
-                .populate({ path: 'purchase_id', populate: [{ path: 'suppliers_id', select: 'supplier_name supplier_phone' }] })
+                .populate({ path: 'purchase_id', select: 'suppliers_id', populate: [{ path: 'suppliers_id', select: 'supplier_name supplier_phone' }] }).lean();
 
             if (!response) throw new NotFoundException('Supplier Payment Not Found By ID')
             const { purchase_id, ...rest } = response as any;

@@ -91,8 +91,8 @@ export class StockAdjustmentService {
     async read(id: string) {
         try {
             if (!isObjectIdOrHexString(id)) throw new BadRequestException('Invalid Stock Adjustment ID');
-            const response = await this.StockAdjustmentModel.findById(id).populate('products_id', 'product_model product_name')
-            if (!response) throw new NotFoundException('Purchase Not Found By ID')
+            const response = await this.StockAdjustmentModel.findById(id).populate('products_id', 'product_model product_name').lean();
+            if (!response) throw new NotFoundException('Product Not Found By ID')
             const { products_id, ...rest } = response as any;
 
             return {
@@ -140,7 +140,7 @@ export class StockAdjustmentService {
             if (response) {
                 return {
                     success: true,
-                    message: "Purchase Updated Success",
+                    message: "Stock Adjustment Updated Success",
                     payload: response
                 }
             }

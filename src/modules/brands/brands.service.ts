@@ -15,7 +15,7 @@ export class BrandsService {
 
     async create(payload: CreateBrandsDto) {
         try {
-            const findBrandsByName = await this.BrandsModel.exists({ Brands_name: { $regex: `^${CreateSearchRegex(payload.brands_name)}$`, $options: 'i' } });
+            const findBrandsByName = await this.BrandsModel.exists({ brands_name: { $regex: `^${CreateSearchRegex(payload.brands_name)}$`, $options: 'i' } });
             if (findBrandsByName) throw new ConflictException('Brands Name Already Exists');
 
             const response = await this.BrandsModel.create({
@@ -51,8 +51,8 @@ export class BrandsService {
             ]);
 
             const response = await Promise.all(brands.map(async (brand) => {
-                const products = await this.ProductsModel.countDocuments({ brands_id: String(brand._id) });
-                return { ...brand, number_of_products: products };
+                const productCounts = await this.ProductsModel.countDocuments({ brands_id: String(brand._id) });
+                return { ...brand, number_of_products: productCounts };
             }))
 
             if (response) {
@@ -76,8 +76,8 @@ export class BrandsService {
             const brands = await this.BrandsModel.findById(id).lean();
             if (!brands) throw new NotFoundException('Brands Not Found By ID')
 
-            const products = await this.ProductsModel.countDocuments({ brands_id: id });
-            const response = { ...brands, number_of_products: products };
+            const productCounts = await this.ProductsModel.countDocuments({ brands_id: id });
+            const response = { ...brands, number_of_products: productCounts };
 
             if (response) {
                 return {
